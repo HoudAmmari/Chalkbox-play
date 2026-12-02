@@ -1,0 +1,55 @@
+# Chalkbox Play: static site in /public + two functions in /netlify/functions.
+# There is no build step. Netlify bundles the functions by itself.
+
+[build]
+  publish = "public"
+  command = "echo 'Chalkbox Play: nothing to build'"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Optional settings (Site configuration > Environment variables). All have safe defaults.
+#   MAX_FILE_MB   biggest game file a teacher can host            (default 15)
+#   MAX_HOURS     longest a game can stay open, in hours          (default 720 = 30 days)
+#   GAME_HASHES   comma-separated SHA-256 of your official files  (default: off)  see README
+#   HOST_CODES    comma-separated hosting codes for buyers        (default: off)  see README
+#   RATE_SALT     any random text; keeps rate-limit keys private  (default: built in)
+#   EMAIL_MODE    teacher email: required | optional | off        (default: required)
+#   ADMIN_KEY     password for your email list page at /admin     (default: page is off)
+#   SUBSCRIBE_WEBHOOK  URL that gets each new teacher email       (default: off)
+#   CONTACT_EMAIL shown in the footer for removal requests        (default: off)
+
+# Student links: yoursite/482913 and yoursite/p/482913. Teacher page: yoursite/host/482913.
+[[redirects]]
+  from = "/p/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/host/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/:pin"
+  to = "/index.html"
+  status = 200
+
+# Hosted games run in a locked-down frame and inherit this policy:
+# they can use their own inline code, fonts and sounds, and cannot load anything from other websites.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob: data:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

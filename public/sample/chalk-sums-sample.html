@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chalk Sums (sample game)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111413; overflow: hidden; }
+  body { font-family: "Arial Rounded MT Bold", "Trebuchet MS", Verdana, sans-serif; color: #f4f1e8; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: 0 0;
+    background: #262b2a radial-gradient(900px 500px at 30% 20%, #323837, transparent); overflow: hidden; }
+  .screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 28px; text-align: center; }
+  .screen.on { display: flex; }
+  h1 { font-size: 110px; margin: 0; letter-spacing: 1px; }
+  .tag { font-size: 30px; color: #ffd21f; margin: 0; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 28px; }
+  .big { font-size: 46px; padding: 22px 70px; background: #ffd21f; color: #1b1d1c; box-shadow: 0 10px 0 #b38f00; }
+  .big:active { transform: translateY(6px); box-shadow: 0 4px 0 #b38f00; }
+  .q { font-size: 150px; margin: 0; }
+  .choices { display: flex; gap: 36px; }
+  .choice { font-size: 80px; width: 250px; height: 170px; background: #f4f1e8; color: #1b1d1c; box-shadow: 0 10px 0 #a9a698; }
+  .choice.right { background: #9be28a; } .choice.wrong { background: #ff9db0; }
+  .hud { position: absolute; top: 26px; left: 40px; right: 40px; display: flex; justify-content: space-between; font-size: 32px; }
+  .note { font-size: 30px; min-height: 40px; margin: 0; }
+  a { color: #ffd21f; font-size: 28px; }
+  .small { font-size: 26px; opacity: .8; margin: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <section class="screen on" id="title">
+    <p class="tag">Sample game from Chalkbox Games</p>
+    <h1>Chalk Sums</h1>
+    <button class="big" id="play">Play</button>
+    <p class="small" id="best"></p>
+    <a href="https://www.teacherspayteachers.com/store/chalkbox-games" target="_blank" rel="noopener">Follow us on TPT &#8599;</a>
+  </section>
+  <section class="screen" id="game">
+    <div class="hud"><span id="count"></span><span id="score"></span></div>
+    <p class="q" id="q"></p>
+    <div class="choices" id="choices"></div>
+    <p class="note" id="note"></p>
+  </section>
+  <section class="screen" id="done">
+    <p class="tag">Nice work!</p>
+    <h1 id="final"></h1>
+    <button class="big" id="again">Play again</button>
+    <a href="https://www.teacherspayteachers.com/store/chalkbox-games" target="_blank" rel="noopener">See the full games on TPT &#8599;</a>
+  </section>
+</div>
+<script>
+(function () {
+  var stage = document.getElementById("stage");
+  function fit() {
+    var s = Math.min(innerWidth / 1280, innerHeight / 720);
+    stage.style.transform = "scale(" + s + ") translate(-50%, -50%)";
+  }
+  addEventListener("resize", fit); fit();
+
+  var mem = {};
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } }
+  };
+  var ROUNDS = 5, round = 0, score = 0, answer = 0, locked = false;
+  function $(id) { return document.getElementById(id); }
+  function show(id) { ["title", "game", "done"].forEach(function (s) { $(s).classList.toggle("on", s === id); }); }
+  function best() { var b = store.get("chalkSumsBest"); $("best").textContent = b ? "Best score on this device: " + b + " / " + ROUNDS : ""; }
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function next() {
+    if (round === ROUNDS) {
+      $("final").textContent = score + " / " + ROUNDS;
+      if (score > Number(store.get("chalkSumsBest") || 0)) store.set("chalkSumsBest", String(score));
+      return show("done");
+    }
+    round++; locked = false;
+    var a = 2 + rnd(8), b = 2 + rnd(8); answer = a + b;
+    $("q").textContent = a + " + " + b;
+    $("count").textContent = "Question " + round + " of " + ROUNDS;
+    $("score").textContent = "Score " + score;
+    $("note").textContent = "";
+    var opts = [answer];
+    while (opts.length < 3) { var o = answer + (rnd(7) - 3); if (o > 0 && opts.indexOf(o) < 0) opts.push(o); }
+    opts.sort(function () { return Math.random() - 0.5; });
+    var box = $("choices"); box.innerHTML = "";
+    opts.forEach(function (o) {
+      var btn = document.createElement("button");
+      btn.className = "choice"; btn.textContent = o;
+      btn.onclick = function () {
+        if (locked) return; locked = true;
+        var ok = o === answer; if (ok) score++;
+        btn.classList.add(ok ? "right" : "wrong");
+        $("note").textContent = ok ? "Yes! " + a + " + " + b + " = " + answer : "Not quite: " + a + " + " + b + " = " + answer;
+        setTimeout(next, 1100);
+      };
+      box.appendChild(btn);
+    });
+  }
+  function start() { round = 0; score = 0; show("game"); next(); }
+  $("play").onclick = start; $("again").onclick = start;
+  best();
+  window.__game = { start: start, state: function () { return { round: round, score: score, answer: answer }; } };
+})();
+</script>
+</body>
+</html>

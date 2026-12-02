@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chalkbox Play: host your Chalkbox game with a PIN</title>
+<meta name="description" content="Teachers: drop your Chalkbox game here and get a PIN. Students: type the PIN and play. No student logins, nothing to install.">
+<meta name="theme-color" content="#262B2A">
+<link rel="icon" href="/brand/logo-mark.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <!-- rough, dusty edges for chalk lettering -->
+    <filter id="chalk" x="-4%" y="-8%" width="108%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.62" result="dust"/>
+      <feComposite in="d" in2="dust" operator="in"/>
+    </filter>
+    <!-- wobble for chalk outlines -->
+    <filter id="chalk-line" x="-3%" y="-3%" width="106%" height="106%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="9" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.8" result="dust"/>
+      <feComposite in="d" in2="dust" operator="in"/>
+    </filter>
+  </defs>
+</svg>
+<a class="skip" href="#app">Skip to the page</a>
+<div id="app" tabindex="-1"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px;font:18px system-ui;color:#fff">Chalkbox Play needs JavaScript switched on to host and play games.</p></noscript>
+<script src="/fx.js" defer></script>
+<script src="/app.js" defer></script>
+</body>
+</html>

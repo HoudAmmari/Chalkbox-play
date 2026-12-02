@@ -1,0 +1,19 @@
+{
+  "name": "chalkbox-play",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Chalkbox Games hosting site: teachers drop a purchased game, get a PIN, students join and play.",
+  "scripts": {
+    "dev": "netlify dev",
+    "dev:lite": "node tools/dev-lite.mjs",
+    "test": "node --test test/*.test.mjs",
+    "hash": "node tools/hash-games.mjs",
+    "deploy": "netlify deploy --prod"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
